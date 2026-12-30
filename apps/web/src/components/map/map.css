@@ -1,0 +1,90 @@
+.map-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: env(safe-area-inset-top) 0 0;
+  overflow: hidden;
+  background:
+    radial-gradient(
+        circle,
+        color-mix(in oklab, var(--fg) 20%, transparent) 0.8px,
+        transparent 1.2px
+      )
+      0 0 / 26px 26px,
+    var(--bg);
+  color: var(--fg);
+  outline: none;
+}
+.map-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.map-wires g {
+  transition: opacity 0.15s;
+}
+.map-node {
+  transition: opacity 0.15s;
+}
+.map-node[data-off="true"] {
+  opacity: 0.28;
+}
+.map-node[aria-current="page"] {
+  outline: 1.5px solid var(--accent);
+  background: var(--accent-soft);
+}
+.map-node:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  background: var(--accent-soft);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .map-dialog[open] {
+    animation: map-in 0.18s ease-out;
+  }
+  .map-wires path {
+    stroke-dasharray: 1;
+    animation: map-draw 0.5s var(--ease-out-quint) backwards;
+  }
+}
+@keyframes map-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes map-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* One line per section down the side, with an elbow into every tool. */
+.map-tree > ul > li {
+  position: relative;
+  padding-left: 1.6rem;
+}
+.map-tree > ul > li::before {
+  content: "";
+  position: absolute;
+  left: 0.9rem;
+  top: 0;
+  width: 0.7rem;
+  height: 50%;
+  border: solid color-mix(in oklab, var(--accent) 55%, var(--bg));
+  border-width: 0 0 1.5px 1.5px;
+  border-bottom-left-radius: 7px;
+}
+.map-tree > ul > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 0.9rem;
+  top: 0;
+  height: 100%;
+  border-left: 1.5px solid color-mix(in oklab, var(--accent) 55%, var(--bg));
+}

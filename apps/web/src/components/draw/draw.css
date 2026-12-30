@@ -1,0 +1,210 @@
+/* The colours to draw with. A probe with its own data-theme reads the light ones for exports. */
+.draw {
+  --ink-ink: var(--fg);
+  --ink-grey: #8e9bab;
+  --ink-red: #ff7a72;
+  --ink-orange: #f79452;
+  --ink-yellow: #f5c84a;
+  --ink-yellow-words: #f5c84a;
+  --ink-green: #43d39c;
+  --ink-teal: #3fc9d6;
+  --ink-blue: #6aaefc;
+  --ink-purple: #ab9bff;
+  --ink-pink: #ff8fc7;
+  --ink-brown: #cda078;
+  --ink-on: #0b1118;
+  --block-edge: color-mix(in oklab, var(--fg) 26%, var(--surface));
+  --branch: color-mix(in oklab, var(--fg) 46%, var(--bg));
+}
+[data-theme="light"] .draw,
+.draw[data-theme="light"] {
+  --ink-grey: #66717f;
+  --ink-red: #c9302a;
+  --ink-orange: #b9510c;
+  --ink-yellow: #e6ad00;
+  --ink-yellow-words: #7d5700;
+  --ink-green: #0a7a53;
+  --ink-teal: #08757f;
+  --ink-blue: #2068c8;
+  --ink-purple: #6a46dc;
+  --ink-pink: #b8246f;
+  --ink-brown: #85542e;
+  --ink-on: #ffffff;
+}
+
+.draw-page {
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+/* Everything that floats over the page: beside the dock, or above it on a phone. */
+.draw-ui {
+  position: fixed;
+  inset: max(0.75rem, env(safe-area-inset-top)) 0.75rem
+    calc(max(0.75rem, env(safe-area-inset-bottom)) + 4.4rem);
+  pointer-events: none;
+  z-index: 10;
+}
+.draw-ui > * {
+  pointer-events: auto;
+}
+@media (min-width: 768px) {
+  .draw-ui {
+    inset: 1rem 1rem max(1rem, env(safe-area-inset-bottom)) 6.75rem;
+  }
+}
+
+/* An open sheet covers the dock too. */
+.draw-ui:has(> .draw-sheet) {
+  z-index: 40;
+}
+
+.draw .branch {
+  fill: none;
+  stroke: var(--branch);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: branch-join 0.8s ease-out;
+}
+@keyframes branch-join {
+  from {
+    /* mixed, like --branch: Chrome runs through bright green between a plain colour and a mixed one */
+    stroke: color-mix(in oklab, var(--accent) 99%, var(--bg));
+    stroke-width: 7;
+  }
+}
+/* The same line while the piece is still in the hand. */
+.draw .branch-live {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 2 9;
+  animation: branch-flow 0.45s linear infinite;
+}
+@keyframes branch-flow {
+  to {
+    stroke-dashoffset: -11;
+  }
+}
+
+.draw-tool {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 42px;
+  height: 42px;
+  border-radius: var(--radius-control);
+  color: var(--muted);
+  transition:
+    background 0.15s,
+    color 0.15s,
+    scale 0.15s;
+}
+.draw-tool:hover {
+  background: var(--surface-2);
+  color: var(--fg);
+}
+.draw-tool:active {
+  scale: 0.94;
+}
+.draw-tool:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+.draw-tool[aria-pressed="true"],
+.draw-tool[data-on] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.draw-tool svg {
+  width: 19px;
+  height: 19px;
+}
+
+/* The button that opens it is the anchor. Browsers without anchors get a sheet at the foot of the screen. */
+.draw-popover {
+  max-width: calc(100vw - 1.5rem);
+  max-height: min(34rem, calc(100dvh - 6rem));
+  padding: 0.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  backdrop-filter: none;
+  color: var(--fg);
+}
+@supports not (position-area: block-end) {
+  .draw-popover {
+    inset: auto 0 calc(0.75rem + env(safe-area-inset-bottom));
+    margin: 0 auto;
+  }
+}
+@supports (position-area: block-end) {
+  .draw-popover {
+    inset: auto;
+    margin: 10px;
+    position-area: block-end span-all;
+    position-try-fallbacks: flip-block;
+  }
+}
+@supports (position-area: block-end) {
+  .draw-menu {
+    margin-inline: -4px;
+    position-area: block-end span-inline-end;
+  }
+}
+.draw-popover:popover-open {
+  animation: rise 0.22s var(--ease-out-quint);
+}
+.draw-row {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.7rem;
+  border-radius: var(--radius-control);
+  padding: 0 0.7rem;
+  text-align: left;
+  font-size: 15px;
+}
+.draw-row:hover,
+.draw-row[aria-current="true"],
+.draw-row[aria-pressed="true"] {
+  background: var(--surface-2);
+}
+.draw-row > svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--muted);
+}
+.draw-scroll {
+  scrollbar-width: none;
+}
+.draw-scroll::-webkit-scrollbar {
+  display: none;
+}
+/* Key hints mean nothing without a keyboard. */
+.draw kbd {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 48rem) {
+  .draw kbd {
+    display: inline;
+    font: 500 12px var(--font-mono);
+    color: var(--muted);
+  }
+}
+.draw .draw-desktop {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 48rem) {
+  .draw .draw-desktop {
+    display: flex;
+  }
+}

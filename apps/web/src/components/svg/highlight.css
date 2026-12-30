@@ -1,0 +1,15 @@
+::highlight(code-tag) {
+  color: var(--accent);
+}
+::highlight(code-name) {
+  color: color-mix(in oklab, var(--image) 80%, var(--fg));
+}
+::highlight(code-text) {
+  color: color-mix(in oklab, var(--links) 82%, var(--fg));
+}
+::highlight(code-word) {
+  color: var(--pdf);
+}
+::highlight(code-color) {
+  color: color-mix(in oklab, var(--qr) 75%, var(--fg));
+}

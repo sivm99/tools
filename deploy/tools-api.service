@@ -1,0 +1,55 @@
+# /etc/systemd/system/tools-api.service on hishivam, installed by scripts/deploy.sh.
+# Releases live in /opt/tools/{api,engine}/releases/<UTC timestamp>/; `current` is swapped atomically. Env (APP_SECRET, N3Y_*) is /etc/tools/env (root, 600). Logs: journalctl -u tools-api.
+[Unit]
+Description=Tools API (Bun, compiled) and its Rust engine
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=tools
+Group=tools
+EnvironmentFile=/etc/tools/env
+Environment=NODE_ENV=production
+Environment=PORT=4310
+Environment=ENGINE_PATH=/opt/tools/engine/current/tools-engine
+Environment=WORK_DIR=/tmp/jobs
+Environment=DATA_DIR=/var/lib/tools
+WorkingDirectory=/opt/tools/api/current
+ExecStart=/opt/tools/api/current/tools-api
+Restart=always
+RestartSec=2
+KillSignal=SIGTERM
+TimeoutStopSec=15
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+# Uploads only ever exist here: a private /tmp that goes away with the service.
+PrivateTmp=yes
+# Shared drawings: /var/lib/tools, kept across releases and restarts.
+StateDirectory=tools
+StateDirectoryMode=0700
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+# Shares the box with other sites: heavy files may be slow here, never there.
+MemoryMax=4G
+CPUWeight=50
+TasksMax=256
+
+[Install]
+WantedBy=multi-user.target

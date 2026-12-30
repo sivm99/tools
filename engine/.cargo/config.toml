@@ -1,0 +1,3 @@
+# Smaller and about 40% faster. Every browser since 2023 has it.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "target-feature=+simd128"]

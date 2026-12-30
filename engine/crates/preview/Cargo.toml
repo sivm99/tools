@@ -1,0 +1,12 @@
+[package]
+name = "preview"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+hayro = { version = "0.10", default-features = false, features = [
+  "embed-fonts",
+] }

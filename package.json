@@ -1,0 +1,35 @@
+{
+  "name": "tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun run build:engine && bun run --if-present --workspaces --parallel dev",
+    "build": "bun run build:engine && bun run --if-present --workspaces --parallel build",
+    "build:engine": "bash scripts/build-engine.sh",
+    "build:wasm": "bash scripts/build-engine.sh wasm",
+    "typecheck": "bun run --if-present --workspaces --parallel typecheck",
+    "lint": "bun lint --no-script && bun fmt --check",
+    "lint:fix": "bun lint --no-script --fix && bun fmt",
+    "check:size": "bun scripts/check-size.ts",
+    "check": "bun run check:size && bun run lint && bun run typecheck",
+    "test": "bun test --cwd apps/api && bun test --cwd apps/web",
+    "deploy": "bash scripts/deploy.sh",
+    "test:engine": "cargo test --manifest-path engine/Cargo.toml --release"
+  },
+  "workspaces": {
+    "catalog": {
+      "@types/react": "19.3.4",
+      "@types/react-dom": "19.3.0",
+      "elysia": "1.4.34",
+      "react": "19.3.1",
+      "react-dom": "19.3.1",
+      "zod": "4.6.7"
+    },
+    "packages": [
+      "apps/*"
+    ]
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0"
+  }
+}

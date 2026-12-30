@@ -1,0 +1,27 @@
+# Bun's own linter and formatter. Typecheck is `bun check` in each workspace.
+[lint]
+maxWarnings = 0
+ignorePatterns = ["**/dist/", "**/public/", "**/target/", "**/routeTree.gen.ts"]
+
+[lint.rules]
+"prefer-template" = "warn"
+"no-param-reassign" = "error"
+"typescript/default-param-last" = "error"
+"typescript/prefer-as-const" = "error"
+"typescript/no-inferrable-types" = "error"
+"react/self-closing-comp" = "error"
+"one-var" = ["error", "never"]
+"no-else-return" = "error"
+"no-console" = ["warn", { allow = ["error", "assert", "info", "warn"] }]
+
+[fmt]
+sortImports = true
+ignorePatterns = [
+  "**/dist/",
+  "**/public/",
+  "**/target/",
+  "**/routeTree.gen.ts",
+  "*.md",
+  "*.yml",
+  "*.html",
+]
