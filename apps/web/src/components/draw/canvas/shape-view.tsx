@@ -11,6 +11,7 @@ import {
   MARKER,
   shapePath,
   wholeHead,
+  wipeArea,
 } from "../look/outline";
 import { pick } from "../store/state";
 import { shapeName } from "./names";
@@ -70,6 +71,7 @@ export const ShapeView = memo(function ShapeView({
         transform: `translate(${s.x}px, ${s.y}px)`,
         ...(!free && { width: Math.abs(s.w), height: Math.abs(s.h) }),
         opacity: faded ? 0.25 : undefined,
+        boxShadow: wipeArea(s, ring !== undefined),
       }}
     >
       {/* not a filter on the svg: moving the page leaves stripes of it behind in Safari */}

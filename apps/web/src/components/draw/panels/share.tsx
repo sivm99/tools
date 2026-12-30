@@ -5,6 +5,7 @@ import { type ReactNode, useRef } from "react";
 import { Help } from "@/components/help/help";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
+import { closeOutside } from "@/lib/close-outside";
 
 import { drawTogether } from "../live/start";
 import { sendDrawing } from "../store/remote";
@@ -25,7 +26,10 @@ export function Share() {
         <Link2 /> <span className="max-sm:hidden">Share</span>
       </Button>
       <dialog
-        ref={dialog}
+        ref={(el) => {
+          dialog.current = el;
+          return closeOutside(el);
+        }}
         closedby="any"
         aria-label="Share this drawing"
         className="panel m-auto w-[min(27rem,calc(100vw-1.5rem))] bg-surface p-0 text-fg backdrop:bg-bg/70 backdrop:backdrop-blur-sm open:rise"

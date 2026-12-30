@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { FileStrip } from "@/components/image/file-strip";
 import { Button } from "@/components/ui/button";
 import { DropZone, type Intake } from "@/components/workbench/drop-zone";
+import { closeOutside } from "@/lib/close-outside";
 import { useFiles } from "@/stores/files-store";
 
 import { SAMPLE } from "./sample";
@@ -49,6 +50,7 @@ const PasteCode = ({ intake }: { intake: Intake }) => (
       Paste code
     </Button>
     <dialog
+      ref={closeOutside}
       aria-label="Paste SVG code"
       {...{ closedby: "any" }}
       className="panel m-auto w-[min(40rem,calc(100vw-1.5rem))] bg-surface p-4 text-fg backdrop:bg-bg/70 backdrop:backdrop-blur-sm open:rise"

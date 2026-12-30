@@ -4,6 +4,7 @@ import { lazy, Suspense } from "react";
 import { useStore } from "zustand";
 
 import { Button } from "@/components/ui/button";
+import { closeOutside } from "@/lib/close-outside";
 import { openHelp } from "@/lib/help";
 import { helpStore } from "@/lib/help/store";
 
@@ -14,29 +15,15 @@ const GuideBody = lazy(() => import("./guide-body"));
 /** Follows the dialog itself, because anything may open it by its id. */
 function follow(dialog: HTMLDialogElement | null) {
   if (!dialog) return;
-  const stop = new AbortController();
   const watcher = new MutationObserver(() => {
     const { open } = dialog;
     helpStore.setState(open ? { open } : { open, at: null });
   });
   watcher.observe(dialog, { attributeFilter: ["open"] });
-  if (!("closedBy" in HTMLDialogElement.prototype))
-    dialog.addEventListener(
-      "click",
-      (e) => {
-        const box = dialog.getBoundingClientRect();
-        const isInside =
-          e.clientX >= box.left &&
-          e.clientX <= box.right &&
-          e.clientY >= box.top &&
-          e.clientY <= box.bottom;
-        if (e.target === dialog && !isInside) dialog.close();
-      },
-      { signal: stop.signal },
-    );
+  const stop = closeOutside(dialog);
   return () => {
     watcher.disconnect();
-    stop.abort();
+    stop?.();
   };
 }
 

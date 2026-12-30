@@ -1,0 +1,29 @@
+/* Unlayered, so it wins over the utilities. The button that opens it is the anchor. */
+.tool-switcher {
+  width: min(30rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  padding: 0.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  backdrop-filter: none;
+}
+
+/* Browsers without anchors get a sheet at the foot of the screen. */
+@supports not (position-area: block-end) {
+  .tool-switcher {
+    inset: auto 0 calc(0.75rem + env(safe-area-inset-bottom));
+    margin: 0 auto;
+  }
+}
+
+@supports (position-area: block-end) {
+  .tool-switcher {
+    inset: auto;
+    margin: 8px 0;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks:
+      flip-inline,
+      flip-block,
+      flip-block flip-inline;
+  }
+}

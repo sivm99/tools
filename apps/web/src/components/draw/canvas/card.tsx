@@ -54,12 +54,13 @@ export const Card = memo(function Card({
         e.preventDefault();
         pick([b.id]);
       }}
+      // the clear shadow makes Safari wipe the name tag too, see wipeArea
       className={cn(
         "absolute top-0 left-0 origin-top rounded-[14px] border-[1.5px] text-left outline-none",
         note && "rounded-br-none",
         lifted
-          ? "z-10 shadow-[0_18px_40px_-12px_rgb(0_0_0/0.5)]"
-          : "shadow-[0_1px_2px_rgb(0_0_0/0.12)]",
+          ? "z-10 shadow-[0_18px_40px_-12px_rgb(0_0_0/0.5),0_0_0_40px_transparent]"
+          : "shadow-[0_1px_2px_rgb(0_0_0/0.12),0_0_0_40px_transparent]",
       )}
       style={{
         width: BLOCK.width,

@@ -76,6 +76,20 @@ const headOf = ({ w, h, size }: Pick<Shape, "w" | "h" | "size">) => {
 export const wholeHead = (s: Shape) =>
   s.kind === "arrow" && s.line !== "solid" ? headOf(s) : null;
 
+/** Thick strokes, selection rings and shadows end within this. */
+const EDGE = 40;
+/** A name of 24 letters. */
+const NAME_TAG = 240;
+/**
+ * A clear shadow as wide as all that is drawn outside the shape's own box. Safari wipes only that
+ * box and its shadow when a shape is removed, and would leave the rest on the page.
+ */
+export function wipeArea({ w, h }: Pick<Shape, "w" | "h">, named: boolean) {
+  // a line drawn to the left or upwards lies outside its box altogether
+  const back = Math.max(0, -w, -h);
+  return `0 0 0 ${back + (named ? NAME_TAG : EDGE)}px transparent`;
+}
+
 /** The outline, counted from the shape's own corner. */
 export function shapePath({ kind, w, h, size, path }: Shape): string {
   switch (kind) {

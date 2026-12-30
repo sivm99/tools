@@ -1,11 +1,12 @@
-import { Link, useLocation } from "@tanstack/react-router";
-import { ChevronDown } from "lucide-react";
+import { useLocation } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import { GuideButton } from "@/components/help/guide";
 import { Help } from "@/components/help/help";
 import { findTool, sectionOf } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
+
+import { ToolSwitcher } from "./tool-switcher";
 
 function ToolTitle() {
   const path = useLocation({ select: (l) => l.pathname });
@@ -29,35 +30,7 @@ function ToolTitle() {
         <p className="mt-1 max-w-xl text-[15px] text-muted">{tool.does}</p>
       </div>
       <div className="flex gap-2">
-        <details
-          name="tool-switcher"
-          className="group relative"
-          onBlur={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget))
-              e.currentTarget.open = false;
-          }}
-        >
-          <summary className="flex min-h-11 list-none items-center gap-2 rounded-control border bg-surface px-3.5 text-sm font-medium hover:border-accent [&::-webkit-details-marker]:hidden">
-            All {section.name} tools
-            <ChevronDown className="size-4 text-muted transition-transform group-open:rotate-180" />
-          </summary>
-          <ul className="panel rise absolute left-0 z-40 mt-2 grid w-[min(30rem,calc(100vw-1.5rem))] gap-0.5 bg-surface p-2 sm:right-0 sm:left-auto sm:grid-cols-2">
-            {section.tools.map(({ path: to, name, icon: Icon }) => (
-              <li key={to}>
-                <Link
-                  to={to as "/"}
-                  className={cn(
-                    "flex min-h-11 items-center gap-2.5 rounded-control px-3 text-sm hover:bg-surface-2",
-                    to === tool.path && "bg-accent-soft font-medium",
-                  )}
-                >
-                  <Icon className="size-[18px] text-accent" aria-hidden />
-                  {name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </details>
+        <ToolSwitcher section={section} path={tool.path} />
         <GuideButton />
       </div>
     </div>
