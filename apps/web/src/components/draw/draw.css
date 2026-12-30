@@ -1,3 +1,6 @@
+@import "@fontsource-variable/shantell-sans";
+@import "@fontsource-variable/source-serif-4";
+
 /* The colours to draw with. A probe with its own data-theme reads the light ones for exports. */
 .draw {
   --ink-ink: var(--fg);
@@ -55,6 +58,43 @@
 @media (min-width: 768px) {
   .draw-ui {
     inset: 1rem 1rem max(1rem, env(safe-area-inset-bottom)) 6.75rem;
+  }
+}
+
+/*
+ * The tools in the middle and the zoom at the right. The side columns only take what is left, so
+ * the two never lie over each other: the tools move aside first, then the zoom goes above them.
+ */
+.draw-foot {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  grid-template:
+    "top top top" auto
+    ". tools zoom" auto / minmax(0, 1fr) auto minmax(max-content, 1fr);
+  gap: 0.5rem 0.75rem;
+  align-items: end;
+}
+.draw-foot-top {
+  grid-area: top;
+  justify-self: center;
+}
+.draw-foot-tools {
+  grid-area: tools;
+}
+.draw-foot-zoom {
+  grid-area: zoom;
+  justify-self: end;
+}
+@media (max-width: 1023px) {
+  .draw-foot {
+    grid-template:
+      "top" auto
+      "zoom" auto
+      "tools" auto / 100%;
+  }
+  .draw-foot-tools {
+    justify-self: center;
   }
 }
 

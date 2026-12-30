@@ -8,6 +8,7 @@ import {
   hasInside,
   layoutDrawing,
   type Shape,
+  type WordFont,
 } from "$/lib/draw";
 
 import { treeLook } from "../canvas/spots";
@@ -21,6 +22,7 @@ import {
   wordsOf,
 } from "../look/colors";
 import { connector } from "../look/connector";
+import { alignOf, FONTS } from "../look/fonts";
 import { wrap } from "../look/measure";
 import {
   dashes,
@@ -37,9 +39,9 @@ import {
 export type Tools = {
   /** A colour of the page as #rrggbb. */
   paint(css: string): string;
-  measure(text: string, size: number, weight: number): number;
-  /** The font itself, as a data URL, so the words look the same everywhere. */
-  font: string | null;
+  measure(text: string, size: number, weight: number, font?: WordFont): number;
+  /** The fonts themselves, as data URLs, so the words look the same everywhere. */
+  fonts: Partial<Record<WordFont, string>>;
   background: boolean;
 };
 const EDGE = 40;
@@ -58,12 +60,20 @@ type Line = {
   weight: number;
   fill: string;
   middle?: boolean;
+  end?: boolean;
+  font?: WordFont;
 };
+/** With single quotes, so it fits in an attribute. */
+const familyOf = (font: WordFont) =>
+  `'${FONTS[font].name}', ${FONTS[font].family.split(", ").at(-1)}`;
 /** `y` is the middle of the line. */
-const line = (text: string, { x, y, size, weight, fill, middle }: Line) =>
+const line = (
+  text: string,
+  { x, y, size, weight, fill, middle, end, font }: Line,
+) =>
   text === ""
     ? ""
-    : `<text x="${round(x)}" y="${round(y + size * 0.36)}" font-size="${size}" font-weight="${weight}" fill="${fill}"${middle ? ' text-anchor="middle"' : ""} xml:space="preserve">${escape(text)}</text>`;
+    : `<text x="${round(x)}" y="${round(y + size * 0.36)}" font-size="${size}" font-weight="${weight}" fill="${fill}"${font && font !== "sans" ? ` font-family="${familyOf(font)}"` : ""}${middle ? ' text-anchor="middle"' : end ? ' text-anchor="end"' : ""} xml:space="preserve">${escape(text)}</text>`;
 const round = (n: number) => Math.round(n * 100) / 100;
 
 /** At most so many lines, the last one ending in … when there was more. */
@@ -166,7 +176,7 @@ function wordLines(s: Shape, t: Tools) {
   if (!hasInside(s.kind)) return s.text.split("\n");
   const room = s.w - (s.kind === "box" ? 32 : 16);
   return wrap(s.text, room, (text) =>
-    t.measure(text, textSize(s.size), textWeight(s)),
+    t.measure(text, textSize(s.size), textWeight(s), s.font),
   );
 }
 
@@ -179,13 +189,19 @@ function drawWords(s: Shape, t: Tools) {
   const solid = inside && (s.fill === "solid" || s.kind === "sticky");
   const fill = t.paint(solid ? onColor(s.color) : wordsOf(s.color));
   const lines = wordLines(s, t);
-  const middle = inside && s.kind !== "box";
-  const x = middle ? s.x + s.w / 2 : s.kind === "box" ? s.x + 16 : s.x;
-  const top = middle
-    ? s.y + s.h / 2 - (lines.length * high) / 2
-    : s.kind === "box"
+  const align = alignOf(s);
+  const edge = s.kind === "box" ? 16 : inside ? 8 : 0;
+  const x = {
+    left: s.x + edge,
+    middle: s.x + s.w / 2,
+    right: s.x + s.w - edge,
+  }[align];
+  const top =
+    s.kind === "box"
       ? s.y + 12
-      : s.y;
+      : inside
+        ? s.y + s.h / 2 - (lines.length * high) / 2
+        : s.y;
   return lines
     .map((text, i) =>
       line(text, {
@@ -194,7 +210,9 @@ function drawWords(s: Shape, t: Tools) {
         size,
         weight,
         fill,
-        middle,
+        middle: align === "middle",
+        end: align === "right",
+        font: s.font,
       }),
     )
     .join("");
@@ -232,9 +250,11 @@ export function drawingSvg(d: Drawing, t: Tools) {
     const { x, y, h } = spots.get(b.id)!;
     return drawBlock(b, x, y, h, t);
   });
-  const font = t.font
-    ? `<style>@font-face{font-family:"Inter";src:url(${t.font}) format("woff2");font-weight:100 900}</style>`
-    : "";
+  const faces = Object.entries(t.fonts).map(
+    ([font, url]) =>
+      `@font-face{font-family:"${FONTS[font as WordFont].name}";src:url(${url}) format("woff2");font-weight:100 900}`,
+  );
+  const font = faces.length > 0 ? `<style>${faces.join("")}</style>` : "";
   const paper = t.background
     ? `<rect x="${area.x0 - EDGE}" y="${area.y0 - EDGE}" width="${width}" height="${height}" fill="#ffffff"/>`
     : "";

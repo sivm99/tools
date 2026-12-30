@@ -1,8 +1,13 @@
-import inter from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
+import type { Drawing, WordFont } from "$/lib/draw";
+import sans from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
+import mono from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
+import hand from "@fontsource-variable/shantell-sans/files/shantell-sans-latin-wght-normal.woff2?url";
+import serif from "@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url";
 
 import { runTool } from "@/lib/api";
 import { download } from "@/lib/utils";
 
+import { loadFace } from "../look/fonts";
 import { measure } from "../look/measure";
 import { drawingNow } from "../store/state";
 import { drawingSvg } from "./svg";
@@ -50,15 +55,26 @@ const dataUrl = (blob: Blob) =>
     reader.onerror = () => reject(reader.error);
     reader.readAsDataURL(blob);
   });
-/** Without it the words fall back to a font of the system. */
-const loadFont = async () => {
-  try {
-    const res = await fetch(inter);
-    return res.ok ? await dataUrl(await res.blob()) : null;
-  } catch {
-    return null;
-  }
-};
+const FILES: Record<WordFont, string> = { sans, hand, serif, mono };
+/** The fonts a drawing uses. Words in one that can't be fetched fall back to a font of the system. */
+async function loadFonts({ blocks, shapes }: Drawing) {
+  const used = new Set<WordFont>(blocks.length > 0 ? ["sans"] : []);
+  for (const s of shapes) if (s.text) used.add(s.font);
+  const fonts: Partial<Record<WordFont, string>> = {};
+  await Promise.all(
+    [...used].map(async (font) => {
+      try {
+        const res = await fetch(FILES[font]);
+        if (res.ok) fonts[font] = await dataUrl(await res.blob());
+      } catch {
+        // offline and not saved yet
+      }
+      // words are measured on the page, so it needs the font as well
+      await loadFace(font);
+    }),
+  );
+  return fonts;
+}
 
 async function toPng({
   svg,
@@ -96,7 +112,7 @@ export async function drawingFile(format: Format, background: boolean) {
   const made = drawingSvg(drawing, {
     paint,
     measure,
-    font: await loadFont(),
+    fonts: await loadFonts(drawing),
     background: background || format === "pdf",
   });
   done();

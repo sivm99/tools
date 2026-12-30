@@ -27,10 +27,13 @@ export const TitleBlock = () => (
     <p className="flex flex-wrap items-center gap-x-5 px-3.5 py-1">
       <span>
         Drawn by{" "}
-        <a href="https://hishivam.com" className={link}>
-          Shivam
+        <a href="https://hishivam.com/" rel="author" className={link}>
+          Shivam Shukla
         </a>
       </span>
+      <a href="https://hishivam.com/projects/tools/" className={link}>
+        How it is built
+      </a>
       <a href="https://github.com/sivm99/tools" className={link}>
         Source on GitHub
       </a>

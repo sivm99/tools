@@ -15,6 +15,7 @@ import { pickedIds, useDraw } from "../store/state";
 import { Popover } from "./popover";
 import { LookFields, Swatches } from "./style-fields";
 import { Toolbar } from "./toolbar";
+import { ZoomBar } from "./zoom-bar";
 
 const BAR = "panel pointer-events-auto flex max-w-full items-center p-1";
 
@@ -114,7 +115,7 @@ function StyleBar() {
     <div className={BAR}>
       <Swatches
         value={style.color}
-        onChange={(color) => color && setStyle({ color })}
+        onChange={(color) => color && void setStyle({ color })}
         className="draw-scroll flex min-w-0 flex-1 overflow-x-auto"
       />
       <Popover
@@ -133,6 +134,24 @@ function StyleBar() {
 export function BottomBar({ roomy }: { roomy: boolean }) {
   const viewing = useDraw((s) => s.viewing);
   const moving = useDraw((s) => s.moving);
+  if (roomy)
+    return (
+      <div data-float="bottom" className="draw-foot pointer-events-none!">
+        {moving && (
+          <div className="draw-foot-top">
+            <MovingBar id={moving} />
+          </div>
+        )}
+        {!viewing && (
+          <div className="draw-foot-tools">
+            <Toolbar roomy />
+          </div>
+        )}
+        <div className="draw-foot-zoom">
+          <ZoomBar roomy />
+        </div>
+      </div>
+    );
   return (
     <div
       data-float="bottom"
@@ -141,14 +160,12 @@ export function BottomBar({ roomy }: { roomy: boolean }) {
       {moving ? (
         <MovingBar id={moving} />
       ) : (
-        !roomy && (
-          <>
-            <PickedBar />
-            <StyleBar />
-          </>
-        )
+        <>
+          <PickedBar />
+          <StyleBar />
+        </>
       )}
-      {!viewing && <Toolbar roomy={roomy} />}
+      {!viewing && <Toolbar roomy={false} />}
     </div>
   );
 }

@@ -137,13 +137,13 @@ export function hold(): Spot["carry"] {
   if (carry)
     return { label: blockTitle(carry.block), block: null, over: above };
   if (!draft) return null;
-  const { kind, size, color, fill, line } = draft.shape;
+  const { kind, size, color, fill, line, font, align } = draft.shape;
   return {
     label: kind,
     block: null,
     over: null,
     from: whole(draft.from),
     since: Math.round(draft.since),
-    style: { size, color, fill, line },
+    style: { size, color, fill, line, font, align },
   };
 }

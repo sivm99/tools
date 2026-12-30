@@ -1,9 +1,10 @@
+import { useCanvas } from "@/stores/canvas-store";
 import { viewStore } from "@/stores/view-store";
 
 const GAP = 26;
 const REACH = 170;
 
-/** The sheet everything lies on: a dot grid that moves with the stage and wakes up near the pointer. */
+/** The sheet everything lies on: dots that move with the stage and wake up near the pointer. */
 function start(canvas: HTMLCanvasElement | null) {
   const context = canvas?.getContext("2d");
   if (!canvas || !context) return;
@@ -11,10 +12,12 @@ function start(canvas: HTMLCanvasElement | null) {
   const pointer = { x: -999, y: -999, heat: 0, target: 0 };
   let frame = 0;
   let colors = { dot: "", accent: "" };
+  let isDraw = false;
 
   const readColors = () => {
     const style = getComputedStyle(document.documentElement);
-    const section = document.querySelector("[data-section]");
+    const section = document.querySelector<HTMLElement>("[data-section]");
+    isDraw = section?.dataset.section === "draw";
     colors = {
       dot: style.getPropertyValue("--fg"),
       accent: getComputedStyle(
@@ -43,7 +46,18 @@ function start(canvas: HTMLCanvasElement | null) {
     const left = ((px % gap) + gap) % gap;
     const top = ((py % gap) + gap) % gap;
 
+    const pattern = isDraw ? useCanvas.getState().pattern : "dots";
     context.fillStyle = colors.dot;
+    if (pattern !== "dots") {
+      context.globalAlpha = 0.09;
+      if (pattern !== "plain")
+        for (let y = top; y < height; y += gap)
+          context.fillRect(0, Math.round(y), width, 1);
+      if (pattern === "grid")
+        for (let x = left; x < width; x += gap)
+          context.fillRect(Math.round(x), 0, 1, height);
+      if (pattern !== "grid") return;
+    }
     context.globalAlpha = 0.2;
     context.beginPath();
     const near: [number, number, number][] = [];
@@ -52,7 +66,7 @@ function start(canvas: HTMLCanvasElement | null) {
         const distance = Math.hypot(x - pointer.x, y - pointer.y);
         if (distance < REACH && pointer.heat > 0.02)
           near.push([x, y, (1 - distance / REACH) * pointer.heat]);
-        else context.rect(x - 0.75, y - 0.75, 1.5, 1.5);
+        else if (pattern === "dots") context.rect(x - 0.75, y - 0.75, 1.5, 1.5);
       }
     context.fill();
 
@@ -86,6 +100,7 @@ function start(canvas: HTMLCanvasElement | null) {
     "pointermove",
     (e) => {
       if (e.pointerType === "touch" || still.matches) return;
+      if (!useCanvas.getState().glow) return;
       Object.assign(pointer, { x: e.clientX, y: e.clientY, target: 1 });
       schedule();
     },
@@ -100,6 +115,10 @@ function start(canvas: HTMLCanvasElement | null) {
     { signal },
   );
   const unsubscribe = viewStore.subscribe(schedule);
+  const forget = useCanvas.subscribe(({ glow }) => {
+    if (!glow) pointer.target = 0;
+    schedule();
+  });
   const observer = new MutationObserver(repaint);
   observer.observe(document.documentElement, {
     attributes: true,
@@ -111,6 +130,7 @@ function start(canvas: HTMLCanvasElement | null) {
   return () => {
     stop.abort();
     unsubscribe();
+    forget();
     observer.disconnect();
     cancelAnimationFrame(frame);
   };
@@ -120,6 +140,6 @@ export const GridCanvas = () => (
   <canvas
     ref={start}
     aria-hidden
-    className="pointer-events-none fixed inset-0 -z-10 size-full"
+    className="pointer-events-none fixed inset-0 -z-10 size-full bg-bg"
   />
 );

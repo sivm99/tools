@@ -4,13 +4,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port 3310 --strictPort --host",
-    "build": "bun scripts/sitemap.ts && vite build && bun scripts/precompress.ts",
+    "build": "vite build && bun scripts/pages.tsx && bun scripts/precompress.ts",
     "serve": "vite preview --port 3311",
     "typecheck": "bun check && bun check -p src/sw"
   },
   "dependencies": {
     "@fontsource-variable/inter": "6.0.1",
     "@fontsource-variable/jetbrains-mono": "6.0.1",
+    "@fontsource-variable/shantell-sans": "6.0.1",
+    "@fontsource-variable/source-serif-4": "6.0.2",
     "@fontsource-variable/space-grotesk": "6.0.1",
     "@tanstack/react-form": "^1.33.6",
     "@tanstack/react-query": "^5.109.0",

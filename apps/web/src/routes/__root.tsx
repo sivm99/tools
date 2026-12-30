@@ -14,18 +14,26 @@ import { Dock } from "@/components/shell/dock";
 import { GridCanvas } from "@/components/shell/grid-canvas";
 import { buttonClass } from "@/components/ui/button";
 import { usePageKey } from "@/hooks/use-page-key";
-import { sectionOf } from "@/lib/catalog";
+import { findTool, sectionOf } from "@/lib/catalog";
+import { useCanvas } from "@/stores/canvas-store";
 
 const StatusPill = lazy(() => import("@/components/offline/status-pill"));
+const AboutPage = lazy(() => import("@/components/shell/about-page"));
 const Toaster = lazy(() =>
   import("sonner").then((m) => ({ default: m.Toaster })),
 );
 
 function Root() {
-  const section = sectionOf(useLocation({ select: (l) => l.pathname }));
+  const path = useLocation({ select: (l) => l.pathname });
+  const section = sectionOf(path);
   const pageKey = usePageKey();
+  const pageColor = useCanvas((s) => s.color);
   return (
-    <div data-section={section?.id} className="isolate md:pl-24">
+    <div
+      data-section={section?.id}
+      data-page={section?.id === "draw" ? pageColor : undefined}
+      className="isolate md:pl-24"
+    >
       <HeadContent />
       <GridCanvas />
       <Dock />
@@ -39,6 +47,11 @@ function Root() {
         <Fragment key={pageKey}>
           <Outlet />
         </Fragment>
+        {section?.id !== "draw" && findTool(path) && (
+          <Suspense>
+            <AboutPage path={path} />
+          </Suspense>
+        )}
       </main>
       <CommandMenu />
       <Guide />

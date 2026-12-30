@@ -11,6 +11,8 @@ import {
   topmost,
 } from "$/lib/draw";
 
+import { loadFace } from "../look/fonts";
+import { wordsWidth } from "../look/measure";
 import { textSize } from "../look/outline";
 import { edit, isFull, locked } from "./edit";
 import {
@@ -26,7 +28,9 @@ import {
 const { setState: set } = useDraw;
 
 /** For what is picked, and for whatever is drawn next. */
-export function setStyle(change: Partial<Style>) {
+export async function setStyle(change: Partial<Style>) {
+  // free words take as much room as their font needs, so it has to be here first
+  if (change.font) await loadFace(change.font);
   set((s) => ({ style: { ...s.style, ...change } }));
   const ids = new Set(pickedIds());
   if (ids.size === 0) return;
@@ -38,14 +42,10 @@ export function setStyle(change: Partial<Style>) {
       : d.blocks,
     shapes: d.shapes.map((s) => {
       if (!ids.has(s.id)) return s;
-      const by =
-        s.kind === "text" && size ? textSize(size) / textSize(s.size) : 1;
-      return {
-        ...s,
-        ...change,
-        w: Math.round(s.w * by),
-        h: Math.round(s.h * by),
-      };
+      const next = { ...s, ...change };
+      if (s.kind !== "text" || (!size && !change.font)) return next;
+      const by = size ? textSize(size) / textSize(s.size) : 1;
+      return { ...next, w: wordsWidth(next), h: Math.round(s.h * by) };
     }),
   }));
 }

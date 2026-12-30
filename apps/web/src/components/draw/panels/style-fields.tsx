@@ -4,13 +4,15 @@ import {
   hasInside,
   type Shape,
   type Style,
+  WORD_FONTS,
 } from "$/lib/draw";
-import { Ban } from "lucide-react";
+import { AlignCenter, AlignLeft, AlignRight, Ban } from "lucide-react";
 
 import { Help } from "@/components/help/help";
 import { cn } from "@/lib/utils";
 
 import { colorOf } from "../look/colors";
+import { alignOf, FONTS } from "../look/fonts";
 import { setStyle } from "../store/arrange";
 import { Choice } from "./fields";
 
@@ -79,7 +81,54 @@ const Stroke = ({ dash }: { dash?: string }) => (
   </svg>
 );
 
-/** Fill, line and size: only what makes a difference for these kinds. */
+/** The font of the words and where they stand. */
+const WordFields = ({ value, kind }: { value: Style; kind: Shape["kind"] }) => (
+  <>
+    <Choice
+      label="Font"
+      help="font"
+      options={WORD_FONTS.map((font) => ({
+        value: font,
+        title: FONTS[font].label,
+        label: (
+          <span
+            className="text-[17px] leading-none font-semibold"
+            style={{ fontFamily: FONTS[font].family }}
+          >
+            Aa
+          </span>
+        ),
+      }))}
+      value={value.font}
+      onChange={(font) => void setStyle({ font })}
+    />
+    <Choice
+      label="Alignment"
+      help="align"
+      options={[
+        {
+          value: "left",
+          label: <AlignLeft className="size-[18px]" />,
+          title: "Left",
+        },
+        {
+          value: "middle",
+          label: <AlignCenter className="size-[18px]" />,
+          title: "In the middle",
+        },
+        {
+          value: "right",
+          label: <AlignRight className="size-[18px]" />,
+          title: "Right",
+        },
+      ]}
+      value={alignOf({ kind, align: value.align })}
+      onChange={(align) => void setStyle({ align })}
+    />
+  </>
+);
+
+/** Fill, line, size and words: only what makes a difference for these kinds. */
 export function LookFields({
   value,
   kinds,
@@ -87,6 +136,7 @@ export function LookFields({
   value: Style;
   kinds: readonly Shape["kind"][];
 }) {
+  const worded = kinds.find((k) => k === "text" || hasInside(k));
   return (
     <>
       {kinds.some((k) => hasInside(k) && k !== "sticky") && (
@@ -99,7 +149,7 @@ export function LookFields({
             { value: "solid", label: "Solid" },
           ]}
           value={value.fill}
-          onChange={(fill) => setStyle({ fill })}
+          onChange={(fill) => void setStyle({ fill })}
         />
       )}
       {kinds.some((k) => k !== "text" && k !== "marker") && (
@@ -112,7 +162,7 @@ export function LookFields({
             { value: "dotted", label: <Stroke dash=".1 5" />, title: "Dotted" },
           ]}
           value={value.line}
-          onChange={(line) => setStyle({ line })}
+          onChange={(line) => void setStyle({ line })}
         />
       )}
       {kinds.length > 0 && (
@@ -126,9 +176,10 @@ export function LookFields({
             { value: "xl", label: "XL" },
           ]}
           value={value.size}
-          onChange={(size) => setStyle({ size })}
+          onChange={(size) => void setStyle({ size })}
         />
       )}
+      {worded && <WordFields value={value} kind={worded} />}
     </>
   );
 }

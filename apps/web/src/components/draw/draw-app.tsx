@@ -35,7 +35,7 @@ export function DrawApp() {
           <div className="draw-ui">
             <Welcome />
             <LostButton />
-            <ZoomBar roomy={roomy} />
+            {!roomy && <ZoomBar roomy={false} />}
             <TopBar roomy={roomy} />
             <BottomBar roomy={roomy} />
             <Details roomy={roomy} />
@@ -96,11 +96,11 @@ function Details({ roomy }: { roomy: boolean }) {
     <aside
       aria-label="How it will look"
       data-float="panel"
-      className="panel absolute top-[4.4rem] right-0 grid w-[17.5rem] gap-4 p-4"
+      className="panel absolute top-[4.4rem] right-0 grid max-h-[calc(100%-9rem)] w-[17.5rem] gap-4 overflow-y-auto p-4"
     >
       <ColorField
         value={style.color}
-        onChange={(color) => color && setStyle({ color })}
+        onChange={(color) => color && void setStyle({ color })}
       />
       <LookFields kinds={[kind]} value={style} />
     </aside>

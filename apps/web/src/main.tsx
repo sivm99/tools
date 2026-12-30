@@ -22,6 +22,8 @@ window.addEventListener("load", () => {
 });
 
 startTheme();
+// The router writes its own for each page.
+for (const tag of document.querySelectorAll("[data-first]")) tag.remove();
 
 const queryClient = new QueryClient({
   defaultOptions: {

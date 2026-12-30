@@ -1,0 +1,3 @@
+Developer: Shivam Shukla
+Site: https://hishivam.com/
+Source: https://github.com/sivm99/tools

@@ -1,13 +1,32 @@
-export const FONT = '"Inter Variable", Inter, system-ui, sans-serif';
+import type { Shape, WordFont } from "$/lib/draw";
+
+import { FONTS } from "./fonts";
+import { textSize, textWeight } from "./outline";
+
 let context: CanvasRenderingContext2D | null = null;
 
 /** How wide a line of words is, without putting it on the page. */
-export function measure(text: string, size: number, weight: number) {
+export function measure(
+  text: string,
+  size: number,
+  weight: number,
+  font: WordFont = "sans",
+) {
   context ??= document.createElement("canvas").getContext("2d");
   if (!context) return text.length * size * 0.55;
-  context.font = `${weight} ${size}px ${FONT}`;
+  context.font = `${weight} ${size}px ${FONTS[font].family}`;
   return context.measureText(text).width;
 }
+
+/** How wide free words stand on the page. */
+export const wordsWidth = (s: Shape) =>
+  Math.ceil(
+    Math.max(
+      ...s.text
+        .split("\n")
+        .map((line) => measure(line, textSize(s.size), textWeight(s), s.font)),
+    ),
+  );
 
 /** The lines a text takes in this width, breaking a word only when it doesn't fit by itself. */
 export function wrap(

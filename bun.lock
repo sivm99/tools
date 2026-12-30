@@ -20,6 +20,8 @@
       "dependencies": {
         "@fontsource-variable/inter": "6.0.1",
         "@fontsource-variable/jetbrains-mono": "6.0.1",
+        "@fontsource-variable/shantell-sans": "6.0.1",
+        "@fontsource-variable/source-serif-4": "6.0.2",
         "@fontsource-variable/space-grotesk": "6.0.1",
         "@tanstack/react-form": "^1.33.6",
         "@tanstack/react-query": "^5.109.0",
@@ -93,6 +95,10 @@
     "@fontsource-variable/inter": ["@fontsource-variable/inter@6.0.1", "", {}, "sha512-VFakf7imBMTVCdtuReS2pq/Bg7oD+aN6iEl50LgA9Xtw8+IiI94JDRfTNhzbtSrOB5a30GddSB0xLOxqvaa8Hw=="],
 
     "@fontsource-variable/jetbrains-mono": ["@fontsource-variable/jetbrains-mono@6.0.1", "", {}, "sha512-pEUszzkFWBr/FrxImOcZTdfCiTFD1iZZzgQUfz78UpTJdCBpvJvixxseHjzBzlwPRW31JtKlJ8xT7jCurnUqOg=="],
+
+    "@fontsource-variable/shantell-sans": ["@fontsource-variable/shantell-sans@6.0.1", "", {}, "sha512-S71cilY8x2XjrKvrsfSmvWg3/shseG6mhCqjEVpOYBFzkxXACT9vUTG1GAeTa3kRqy/qJR75wcPs38gkgahzBQ=="],
+
+    "@fontsource-variable/source-serif-4": ["@fontsource-variable/source-serif-4@6.0.2", "", {}, "sha512-5sg7AUyv+h+nOM1vFmr1v/lq0Ud/8oAImPRlL1qVR3TclKjmrzzVEszwJE5h8dxaBdupsZ21+2ZoQLvtdOvbnA=="],
 
     "@fontsource-variable/space-grotesk": ["@fontsource-variable/space-grotesk@6.0.1", "", {}, "sha512-Ao3YgLXRRPgzwOa57VNGdGcLIoc/bIf8AGRt70Tz3+YoWTKUZAY1540aO3QkX5L5Yj345ze+1vh4AkQS8LimxA=="],
 

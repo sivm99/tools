@@ -9,6 +9,7 @@ import { viewStore } from "@/stores/view-store";
 import { fit, zoomBy } from "../canvas/camera";
 import { spotsOf } from "../canvas/spots";
 import { useDraw } from "../store/state";
+import { CanvasLook } from "./canvas-look";
 
 const FitButton = () => (
   <button
@@ -26,12 +27,13 @@ export function ZoomBar({ roomy }: { roomy: boolean }) {
   const percent = useStore(viewStore, (v) => Math.round(v.zoom * 100));
   if (!roomy)
     return (
-      <div className="panel absolute top-[4.1rem] right-0 p-0.5">
+      <div className="panel absolute top-[4.1rem] right-0 flex flex-col p-0.5">
         <FitButton />
+        <CanvasLook />
       </div>
     );
   return (
-    <div className="panel absolute right-0 bottom-0 flex items-center p-1 max-xl:bottom-16">
+    <div className="panel pointer-events-auto flex items-center p-1">
       <button
         type="button"
         aria-label="Zoom out"
@@ -59,6 +61,7 @@ export function ZoomBar({ roomy }: { roomy: boolean }) {
         <Plus />
       </button>
       <FitButton />
+      <CanvasLook />
       <Help topic="/draw#page" label="Moving around" className="mx-1" />
     </div>
   );

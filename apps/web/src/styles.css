@@ -95,6 +95,26 @@
   --accent: var(--draw);
 }
 
+/* The page of Draw, for the light and the dark look. */
+[data-page="usual"] {
+  --bg: light-dark(#f0f2ec, #07090d);
+}
+[data-page="plain"] {
+  --bg: light-dark(#ffffff, #000000);
+}
+[data-page="warm"] {
+  --bg: light-dark(#fbf4e4, #17130c);
+}
+[data-page="green"] {
+  --bg: light-dark(#e9f5ea, #0b1811);
+}
+[data-page="blue"] {
+  --bg: light-dark(#e8f1fc, #0a1424);
+}
+[data-page="rose"] {
+  --bg: light-dark(#fdeef3, #1c0d14);
+}
+
 @layer base {
   * {
     border-color: var(--line);

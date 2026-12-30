@@ -72,7 +72,7 @@ function Fields({
       )}
       <ColorField
         value={shown.color}
-        onChange={(color) => color && setStyle({ color })}
+        onChange={(color) => color && void setStyle({ color })}
       />
       <LookFields kinds={shapes.map((s) => s.kind)} value={shown} />
       {one && hasInside(one.kind) && (

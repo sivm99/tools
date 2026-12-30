@@ -26,7 +26,9 @@ function Title() {
     );
   return (
     <>
-      <h1 className="sr-only">Draw</h1>
+      <h1 className="sr-only">
+        Draw: a free online whiteboard and diagram maker
+      </h1>
       <input
         aria-label="Name of this drawing"
         autoComplete="off"

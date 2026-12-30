@@ -3,6 +3,7 @@ import {
   Keyboard,
   Link as LinkIcon,
   Map as MapIcon,
+  Sparkles,
   SunMoon,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -11,6 +12,7 @@ import { findTool, sectionOf } from "@/lib/catalog";
 import { openHelp } from "@/lib/help";
 import { isDesktop } from "@/lib/shortcuts/desktop";
 import { switchTheme } from "@/lib/shortcuts/start";
+import { toggleGlow, useCanvas } from "@/stores/canvas-store";
 import { showOverlay } from "@/stores/search-store";
 
 import type { Entry } from "./result-row";
@@ -55,6 +57,16 @@ export const actionsFor = (path: string): Entry[] => [
     icon: SunMoon,
     keys: "theme",
     run: switchTheme,
+  },
+  {
+    id: "do:glow",
+    title: useCanvas.getState().glow
+      ? "Turn off the glow at the pointer"
+      : "Turn on the glow at the pointer",
+    about: "The dots behind the page that light up as you move.",
+    words: "shimmer effect animation dots background motion disable canvas",
+    icon: Sparkles,
+    run: toggleGlow,
   },
   ...(document.getElementById("guide")
     ? [

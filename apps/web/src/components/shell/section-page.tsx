@@ -3,6 +3,8 @@ import { ToolNode } from "@/components/home/tool-node";
 import { wire, Wires } from "@/components/home/wires/wires";
 import { type SectionId, SECTIONS } from "@/lib/catalog";
 
+import { MadeBy } from "./made-by";
+
 import "@/components/home/home.css";
 
 /** /pdf, /image and so on: the section's own drawing, wired to every tool it has. */
@@ -33,6 +35,7 @@ export function SectionPage({ id }: { id: SectionId }) {
           <ToolNode key={tool.path} tool={tool} full />
         ))}
       </ul>
+      <MadeBy className="col-span-full text-sm text-muted" />
     </div>
   );
 }

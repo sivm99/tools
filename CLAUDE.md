@@ -31,6 +31,7 @@ bun run test           # api and web; `bun run test:engine` for Rust
 1. Options as a zod object where every field has a default, in `api/src/lib/tools/`.
 2. An entry in `catalog.ts`.
 3. A route with `...toolSearch(schema)`, `head: toolHead(path)` and `useToolForm(schema)`. Copy `routes/image.compress.tsx`.
+4. Its help in `lib/help/topics/`, its title and description in `lib/seo/heads.ts`, questions in `lib/seo/questions.ts`. The page's About section, its static HTML (`scripts/pages.tsx`), sitemap and JSON-LD come from these.
 
 ## Deploying
 

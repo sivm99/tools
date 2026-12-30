@@ -1,20 +1,15 @@
-import { findTool, type SectionId, SECTIONS } from "./catalog";
+import type { SectionId } from "./catalog";
+import { HEADS } from "./seo/heads";
 
-const head = (path: string, name: string, does: string) => () => ({
-  meta: [
-    { title: `${name} · Tools by Hishivam` },
-    { name: "description", content: does },
-  ],
-  links: [{ rel: "canonical", href: `https://tools.hishivam.com${path}` }],
-});
+export const SITE = "https://tools.hishivam.com";
 
-/** Title, description and canonical address of a tool page. */
-export function toolHead(path: string) {
-  const tool = findTool(path)!;
-  return head(path, tool.name, tool.does);
-}
+/** Title, description and canonical address of a page. The build writes the same into its HTML. */
+export const toolHead = (path: string) => () => {
+  const [title, about] = HEADS[path]!;
+  return {
+    meta: [{ title }, { name: "description", content: about }],
+    links: [{ rel: "canonical", href: `${SITE}${path}` }],
+  };
+};
 
-export function sectionHead(id: SectionId) {
-  const section = SECTIONS.find((s) => s.id === id)!;
-  return head(`/${id}`, `${section.name} tools`, section.does);
-}
+export const sectionHead = (id: SectionId) => toolHead(`/${id}`);

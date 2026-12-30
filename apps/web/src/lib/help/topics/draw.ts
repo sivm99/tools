@@ -148,6 +148,30 @@ export default {
       "S and M suit text, L and XL suit headings. To make a shape itself bigger, drag one of its corners.",
       "XL for the title of the page, L above each group.",
     ),
+    "/draw#font": topic(
+      "Font",
+      "How the letters look: plain, handwriting, book or code.",
+      "With words selected, it changes those. What you write next gets it too. Languages these fonts don't have, such as Hindi, use your device's own letters.",
+      "Handwriting for ideas on sticky notes, plain for the title above them.",
+    ),
+    "/draw#align": topic(
+      "Alignment",
+      "To the left, in the middle or to the right.",
+      "In a shape it moves the words to that side. In a text of several lines it lines them up on that side.",
+      "A list in a box on the left, the name of a circle in its middle.",
+    ),
+    "/draw#canvas": topic(
+      "Canvas",
+      "What is behind the drawing: dots, a grid, lines like in a notebook, or nothing.",
+      "Canvas, page colour and theme are only for your own screen. Others keep theirs, and saved files don't have them.",
+      "A grid to line up a floor plan, lines to write by hand.",
+    ),
+    "/draw#glow": topic(
+      "Glow at the pointer",
+      "The dots around your pointer light up and move aside.",
+      "Off, the page stays still. It counts for the whole site, and you can also turn it off from the search.",
+      "Turn it off when you present your screen to others.",
+    ),
     "/draw#box": topic(
       "Width and height",
       "How big the shape is on the page, from 24 up.",

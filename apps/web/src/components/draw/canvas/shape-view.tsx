@@ -72,13 +72,14 @@ export const ShapeView = memo(function ShapeView({
         opacity: faded ? 0.25 : undefined,
       }}
     >
+      {/* not a filter on the svg: moving the page leaves stripes of it behind in Safari */}
+      {s.kind === "sticky" && (
+        <span className="absolute inset-0 rounded shadow-[0_6px_14px_rgb(0_0_0/0.24)]" />
+      )}
       {!free && (
         <svg
           aria-hidden
-          className={cn(
-            "absolute overflow-visible",
-            s.kind === "sticky" && "drop-shadow-[0_6px_10px_rgb(0_0_0/0.22)]",
-          )}
+          className="absolute overflow-visible"
           height={1}
           width={1}
           strokeLinecap="round"

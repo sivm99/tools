@@ -13,8 +13,8 @@ import {
 } from "$/lib/draw";
 import { z } from "zod";
 
-import { measure } from "../look/measure";
-import { textSize, textWeight } from "../look/outline";
+import { wordsWidth } from "../look/measure";
+import { textSize } from "../look/outline";
 import { putIn, removeAll } from "../store/arrange";
 import { drawingNow, newId, notify, pickedIds, useDraw } from "../store/state";
 import { pageMiddle, type Point, toPage } from "./camera";
@@ -93,12 +93,15 @@ function pasteText(text: string, at: Point) {
   });
   const lines = words.split("\n");
   const size = textSize(shape.size);
-  const w = Math.max(
-    ...lines.map((line) => measure(line, size, textWeight(shape))),
-  );
   putIn(
     [],
-    [{ ...shape, w: Math.ceil(w), h: Math.ceil(lines.length * size * 1.25) }],
+    [
+      {
+        ...shape,
+        w: wordsWidth(shape),
+        h: Math.ceil(lines.length * size * 1.25),
+      },
+    ],
     [],
   );
 }

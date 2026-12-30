@@ -77,12 +77,17 @@ export const AREA_KINDS = [
   "star",
   "sticky",
 ] as const;
+export const WORD_FONTS = ["sans", "hand", "serif", "mono"] as const;
+export type WordFont = (typeof WORD_FONTS)[number];
 export const zStyle = z.object({
   /** How big the words and how thick the lines are; the two biggest words are headings */
   size: z.enum(["s", "m", "l", "xl"]),
   color: z.enum(DRAW_COLORS),
   fill: z.enum(["none", "light", "solid"]),
   line: z.enum(["solid", "dashed", "dotted"]),
+  font: z.enum(WORD_FONTS).default("sans"),
+  /** Null = where words usually stand in this kind of shape */
+  align: z.enum(["left", "middle", "right"]).nullable().default(null),
 });
 /** How a shape looks */
 export type Style = z.infer<typeof zStyle>;
@@ -216,6 +221,8 @@ export const newShape = (
   color: "ink",
   fill: "none",
   line: "solid",
+  font: "sans",
+  align: null,
   path: "",
   ...more,
 });

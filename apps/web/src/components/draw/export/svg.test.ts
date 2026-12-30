@@ -9,7 +9,7 @@ const id = () => `x${++n}`;
 const tools = {
   paint: () => "#123456",
   measure: (text: string, size: number) => text.length * size * 0.5,
-  font: null,
+  fonts: {},
   background: true,
 };
 
@@ -36,4 +36,35 @@ test("everything on the page is in the file, and words can't break out of it", (
   expect(svg.match(/<path /g)).toHaveLength(3);
   expect(svg).not.toContain("var(");
   expect([width, height]).toEqual([508, 608]);
+});
+
+test("words keep their font and stand where they stand on the page", () => {
+  const drawing = zDrawing.parse({
+    ...emptyDrawing(),
+    shapes: [
+      newShape("a", "box", 0, 0, {
+        w: 200,
+        h: 100,
+        text: "Hi",
+        font: "hand",
+        align: "right",
+      }),
+      newShape("b", "text", 0, 200, { w: 80, h: 28, text: "Usual" }),
+    ],
+  });
+  const { svg } = drawingSvg(drawing, {
+    ...tools,
+    fonts: { hand: "data:font/woff2;base64,AA" },
+  })!;
+  expect(svg).toMatch(
+    /<text x="184" [^>]*font-family="'Shantell Sans', cursive" text-anchor="end"/,
+  );
+  expect(svg).toContain('@font-face{font-family:"Shantell Sans"');
+  expect(svg.match(/font-family="'/g)).toHaveLength(1);
+});
+
+test("a drawing from before there were fonts still opens", () => {
+  const { font: _, align: __, ...old } = newShape("a", "text", 0, 0);
+  const [shape] = zDrawing.parse({ ...emptyDrawing(), shapes: [old] }).shapes;
+  expect(shape).toMatchObject({ font: "sans", align: null });
 });
