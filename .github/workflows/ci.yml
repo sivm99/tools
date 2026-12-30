@@ -113,19 +113,15 @@ jobs:
           rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
           bun run build:wasm
 
-      - name: Check and build
+      # In the background, so the runner joins the tailnet meanwhile. "Checks" below waits before anything is deployed.
+      - name: Start checks and builds
         run: |
-          jobs=("bun run check" "bun run test")
-          [ "$WEB" != true ] || jobs+=("bun run --cwd apps/web build")
-          [ "$API" != true ] || jobs+=("bun run --cwd apps/api build --target=bun-linux-x64")
-          pids=()
-          for i in "${!jobs[@]}"; do bash -c "${jobs[$i]}" > "/tmp/job-$i" 2>&1 & pids+=($!); done
-          failed=0
-          for i in "${!jobs[@]}"; do
-            if wait "${pids[$i]}"; then state=ok; else state=FAILED; failed=1; fi
-            echo "::group::$state: ${jobs[$i]}"; cat "/tmp/job-$i"; echo "::endgroup::"
-          done
-          exit $failed
+          mkdir -p /tmp/jobs
+          start() { nohup bash -c "$2; echo \$? > /tmp/jobs/$1.exit" > "/tmp/jobs/$1.log" 2>&1 & }
+          start check "bun run check"
+          start test "bun run test"
+          [ "$WEB" != true ] || start web "bun run --cwd apps/web build"
+          [ "$API" != true ] || start api "bun run --cwd apps/api build --target=bun-linux-x64"
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: github.event_name != 'pull_request' && needs.changes.outputs.engine == 'true'
@@ -152,6 +148,18 @@ jobs:
           hostname: tools-ci-${{ github.run_id }}
           use-cache: true
           ping: hishivam
+      - name: Checks
+        timeout-minutes: 5
+        run: |
+          failed=0
+          for log in /tmp/jobs/*.log; do
+            job="${log%.log}"
+            until [ -s "$job.exit" ]; do sleep 0.2; done
+            code="$(cat "$job.exit")"
+            [ "$code" = 0 ] || failed=1
+            echo "::group::$(basename "$job"): exit $code"; cat "$log"; echo "::endgroup::"
+          done
+          exit "$failed"
       - name: Deploy
         if: github.event_name != 'pull_request'
         run: |

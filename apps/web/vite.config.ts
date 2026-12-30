@@ -15,6 +15,8 @@ export default defineConfig({
     serviceWorker(),
   ],
   build: {
+    // The security policy refuses fonts that are written into the CSS.
+    assetsInlineLimit: (file) => (file.endsWith(".woff2") ? false : undefined),
     rolldownOptions: {
       output: {
         codeSplitting: {
